@@ -6,17 +6,19 @@ content. The initial focus is memory management and page replacement.
 
 ## Current status
 
-**Phase 1: project foundation.** Implemented: a responsive application shell,
-Dashboard and Memory Management pages, working navigation, shared page headers,
-CSS design tokens, OS Lab metadata, and a Vitest setup.
+**Phase 2: linked list foundation complete.** The Phase 1 application shell,
+Dashboard and Memory Management pages, navigation, shared page headers, CSS
+design tokens, and OS Lab metadata are preserved. Generic singly, doubly, and
+circular linked lists are implemented in pure TypeScript with comprehensive
+unit tests and documented APIs.
 
 The simulator is **not implemented**. There are no page replacement algorithms,
-linked lists, execution controls, statistics, or simulated results yet.
+simulation engine, execution controls, statistics, or visualizations yet.
 
 ## Planned memory management functionality
 
 - FIFO, LRU, LFU, Optimal, Clock, and Second Chance page replacement.
-- Actual linked list data structures implemented in pure TypeScript.
+- Integration of the implemented linked lists into replacement policies.
 - Memory frame and linked list visualizations.
 - Step-by-step and automatic execution with an execution log.
 - Page hit/fault statistics and educational explanations.
@@ -62,8 +64,8 @@ runtime using your preferred Node manager. Open the local URL printed by Vite.
 | `npm run build` | Type-check and build production files into `dist/` |
 | `npm run preview` | Serve the production build locally |
 
-Vitest uses the Node environment, ready for future pure TypeScript domain tests.
-Current route smoke tests render with React's server renderer, so no DOM test
+Vitest uses the Node environment for linked list unit tests and route smoke
+tests. Route tests render with React's server renderer, so no DOM test
 library is needed. Tests can live in `tests/` or alongside code as `*.test.ts`
 or `*.test.tsx`. Browser interactions and CSS layout require browser verification;
 the server-rendered smoke tests do not cover them.
@@ -82,7 +84,7 @@ src/
 ├── features/memory-management/
 │   ├── README.md
 │   └── core/
-│       ├── data-structures/
+│       ├── data-structures/        # Generic nodes, three lists, and unit tests
 │       ├── algorithms/
 │       ├── engine/
 │       └── models/
@@ -100,16 +102,21 @@ public/
 ├── favicon.svg
 └── pages/                         # Approved design references
 docs/
-└── architecture.md
+├── architecture.md
+└── linked-lists.md
 tests/
 └── routes.test.tsx
 ```
 
-The core directories contain only `.gitkeep` files. Feature-specific UI, hooks,
-types, utilities, and application assets will be added as needed, without empty
-component implementations. Shared components stay separate from feature code.
-The core must remain independent of React and the DOM; future linked lists must
-use actual node links, not arrays pretending to be lists.
+The `data-structures/` directory contains generic node interfaces, a small shared
+list interface, three linked list classes, and their tests. The `algorithms/`,
+`engine/`, and `models/` directories still contain only `.gitkeep` files.
+Feature-specific UI, hooks, types, utilities, and assets will be added as needed.
+Shared components stay separate from feature code. Core implementations remain
+independent of React and the DOM; list order is maintained with actual node links.
+
+See the [linked list guide](docs/linked-lists.md) for the full directory layout,
+public APIs, examples, complexity tables, invariants, and edge-case contracts.
 
 See [architecture and coding conventions](docs/architecture.md) for boundaries,
 formatting rules, and future extensibility.
@@ -142,6 +149,7 @@ results and advanced controls are intentionally outside Phase 1.
 
 ## Next phase
 
-Detailed page interfaces, linked lists, replacement policies, simulation
-orchestration, and their tests require further implementation instructions.
-Phase 1 stops at the project foundation.
+Phase 3 can build page replacement policies on the tested data structures when
+explicitly authorized. Simulation orchestration, domain models, detailed page
+interfaces, and visualizations also remain future work. Phase 2 stops at the
+generic linked list foundation.
