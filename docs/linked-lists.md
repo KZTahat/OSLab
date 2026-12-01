@@ -313,6 +313,7 @@ npm test
 npm run build
 ```
 
-Phase 3 remains unimplemented. Replacement algorithms can build on these lists
-after explicit authorization; simulation, visualization, and domain models stay
-outside Phase 2.
+Phase 3 now uses these unchanged lists in eight page replacement policies; see
+the [algorithm guide](page-replacement-algorithms.md). Domain models and policy
+logic live outside the generic structures. Simulation and visualization remain
+pending.

@@ -6,19 +6,22 @@ content. The initial focus is memory management and page replacement.
 
 ## Current status
 
-**Phase 2: linked list foundation complete.** The Phase 1 application shell,
+**Phase 3: page replacement policies complete.** The Phase 1 application shell,
 Dashboard and Memory Management pages, navigation, shared page headers, CSS
 design tokens, and OS Lab metadata are preserved. Generic singly, doubly, and
 circular linked lists are implemented in pure TypeScript with comprehensive
-unit tests and documented APIs.
+unit tests and documented APIs. Eight policies now reuse those lists: FIFO, LRU,
+LFU, MFU, Optimal, Second Chance, Clock, and NRU. Shared domain models, validated
+access semantics, stable physical frames, structured decisions, detached
+snapshots, and a policy registry are implemented and tested.
 
-The simulator is **not implemented**. There are no page replacement algorithms,
-simulation engine, execution controls, statistics, or visualizations yet.
+The interactive simulator is **not implemented**. The simulation engine,
+execution controls, aggregate statistics, animations, and visualizations remain
+pending; the existing Dashboard and Memory Management layouts are preserved.
 
 ## Planned memory management functionality
 
-- FIFO, LRU, LFU, Optimal, Clock, and Second Chance page replacement.
-- Integration of the implemented linked lists into replacement policies.
+- Simulation engine integration of the eight implemented policies.
 - Memory frame and linked list visualizations.
 - Step-by-step and automatic execution with an execution log.
 - Page hit/fault statistics and educational explanations.
@@ -64,7 +67,7 @@ runtime using your preferred Node manager. Open the local URL printed by Vite.
 | `npm run build` | Type-check and build production files into `dist/` |
 | `npm run preview` | Serve the production build locally |
 
-Vitest uses the Node environment for linked list unit tests and route smoke
+Vitest uses the Node environment for linked list and policy unit tests and route smoke
 tests. Route tests render with React's server renderer, so no DOM test
 library is needed. Tests can live in `tests/` or alongside code as `*.test.ts`
 or `*.test.tsx`. Browser interactions and CSS layout require browser verification;
@@ -85,9 +88,9 @@ src/
 │   ├── README.md
 │   └── core/
 │       ├── data-structures/        # Generic nodes, three lists, and unit tests
-│       ├── algorithms/
-│       ├── engine/
-│       └── models/
+│       ├── algorithms/             # Eight policies, contract, factory, and tests
+│       ├── engine/                 # Reserved for Phase 4
+│       └── models/                 # Memory domain, results, events, snapshots
 ├── pages/
 │   ├── dashboard/
 │   │   ├── DashboardPage.tsx
@@ -103,20 +106,26 @@ public/
 └── pages/                         # Approved design references
 docs/
 ├── architecture.md
-└── linked-lists.md
+├── linked-lists.md
+└── page-replacement-algorithms.md
 tests/
 └── routes.test.tsx
 ```
 
 The `data-structures/` directory contains generic node interfaces, a small shared
-list interface, three linked list classes, and their tests. The `algorithms/`,
-`engine/`, and `models/` directories still contain only `.gitkeep` files.
+list interface, three linked list classes, and their tests. Policies and their
+tests live in `algorithms/`; shared memory types live in `models/`. Only `engine/`
+still contains a `.gitkeep` file.
 Feature-specific UI, hooks, types, utilities, and assets will be added as needed.
 Shared components stay separate from feature code. Core implementations remain
 independent of React and the DOM; list order is maintained with actual node links.
 
 See the [linked list guide](docs/linked-lists.md) for the full directory layout,
 public APIs, examples, complexity tables, invariants, and edge-case contracts.
+
+See the [page replacement guide](docs/page-replacement-algorithms.md) for the
+policy API, algorithm definitions, pseudocode, deterministic variants, complexity,
+snapshot and event contracts, and academic regression cases.
 
 See [architecture and coding conventions](docs/architecture.md) for boundaries,
 formatting rules, and future extensibility.
@@ -149,7 +158,7 @@ results and advanced controls are intentionally outside Phase 1.
 
 ## Next phase
 
-Phase 3 can build page replacement policies on the tested data structures when
-explicitly authorized. Simulation orchestration, domain models, detailed page
-interfaces, and visualizations also remain future work. Phase 2 stops at the
-generic linked list foundation.
+Phase 4 can integrate the policies into a simulation engine when explicitly
+authorized. Reference-sequence orchestration, statistics, playback, history,
+detailed page interfaces, controls, and visualizations remain future work.
+Phase 3 stops at independently testable policy behavior.

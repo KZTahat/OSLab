@@ -8,12 +8,14 @@
 - `src/pages/`: route-level composition. Pages do not own simulation algorithms.
 - `src/features/memory-management/`: the independent memory management module.
 - `src/features/memory-management/core/`: React-independent TypeScript. Generic
-  linked lists are implemented; algorithms, engine, and models remain future work.
+  linked lists, memory domain models, and eight policies are implemented; the
+  simulation engine remains future work.
   See the feature README for the layer boundaries.
 - `src/styles/`: design tokens, reset, typography, and shared visual primitives.
 - `public/pages/`: approved, unchanged design references, not application assets.
 - `tests/`: application integration checks. Linked list unit tests are colocated
-  with their implementations in `core/data-structures/`.
+  with their implementations in `core/data-structures/`. Policy tests are
+  colocated in `core/algorithms/`.
 
 Add another OS module under `features/`, its page under `pages/`, and its route and
 navigation item when it is implemented. Shared `hooks/`, `types/`, `utils/`, and
@@ -72,6 +74,27 @@ node interfaces, a small shared operation interface, comprehensive tests, and
 there is no class hierarchy or array-backed ordering. Ownership lookups in the
 doubly linked and circular lists validate incoming node handles.
 
-Algorithms, memory-specific models, simulation state, controls, visualizations,
-statistics, execution logs, and detailed educational content remain future work.
-Do not begin these implementations without an explicit instruction.
+Phase 3 adds shared memory models, eight replacement policies, a registry/factory,
+structured access decisions and events, and detached policy snapshots. See the
+[algorithm guide](page-replacement-algorithms.md) for the public contract and
+implementation-specific complexity. Generic list implementations remain unchanged.
+
+`models/` depends on no list, policy, or UI code. `algorithms/` depends on models
+and generic lists. A single shared `PolicyBase` handles validation, logical
+sequences, frame bookkeeping, lookup, and copying; each policy owns its selection
+and movement logic. LFU/MFU share an explicit min/max traversal helper. Each
+policy's page-to-node Map accelerates lookup; linked nodes determine ordering.
+
+A resident object is shared internally by its frame and its node's page holder.
+Physical indexes are independent of list position. Clock replaces a holder's
+page in place without rewriting readonly node values or links. List scans finish
+before structural mutation; Second Chance uses endpoint operations outside live
+traversals. Snapshots copy domain metadata and serialize links to node IDs.
+
+The future engine will provide Optimal's explicit suffix after each current
+reference. NRU uses deterministic reference-count resets and FIFO class ties.
+Neither policy requires browser timers or a UI dependency.
+
+Simulation state orchestration, controls, visualizations, aggregate statistics,
+execution history, and integrated educational content remain future work.
+Do not begin Phase 4 without an explicit instruction.

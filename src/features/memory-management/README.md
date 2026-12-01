@@ -1,27 +1,46 @@
 # Memory management feature
 
-This directory contains the memory management feature boundary and its generic
-linked list foundation. No replacement policies or simulation are implemented yet.
+Phases 2 and 3 provide generic linked lists and eight page replacement policies.
+The simulation engine and interactive simulator UI remain unimplemented.
 
 Core implementations use pure TypeScript with no React, DOM, animation, or UI imports:
 
-- `data-structures/`: implemented generic singly, doubly, and circular linked lists,
+- `data-structures/`: unchanged generic singly, doubly, and circular linked lists,
   shared interfaces, and colocated Vitest tests. See the
   [linked list guide](../../../docs/linked-lists.md).
-- `algorithms/`: future page replacement policies using the appropriate data structures.
-- `engine/`: future execution orchestration, independent of rendering.
-- `models/`: future domain models shared by the core layers.
+- `models/`: page references, resident metadata, physical frames, discriminated
+  access results and decisions, structured events, and copied policy snapshots.
+- `algorithms/`: FIFO, LRU, LFU, MFU, Optimal, Second Chance, Clock, and NRU;
+  a shared policy contract, memory bookkeeping, registry/factory, and tests.
+- `engine/`: reserved for Phase 4 orchestration; only this directory has `.gitkeep`.
 
-The `.gitkeep` files preserve only the still-unimplemented core directories.
-Do not substitute arrays for linked list implementations. Arrays may later be
-used for input sequences or display snapshots where appropriate, but not as the
-underlying linked list.
+See the [policy implementation guide](../../../docs/page-replacement-algorithms.md)
+for complete APIs, pseudocode, complexity accounting, and regression cases.
+Instantiate a class with capacity or use `createPolicy({ algorithm, capacity })`.
+Process one request with `access({ pageId, operation })`; operation defaults to
+read. Every Optimal access requires `{ futureReferences }` containing the complete
+suffix after the current reference, including an explicit empty final suffix.
+NRU accepts `options: { resetInterval }` through the factory; its default is four
+successful accesses, clearing R before accesses 5, 9, etc., without clearing M.
+
+All policies expose copied residents, frames, node order, metadata, and complete
+snapshots. Results distinguish hits, faults using free frames, and replacements,
+and expose ordered educational events. No live nodes escape. Linked nodes are
+authoritative for ordering; auxiliary Maps provide lookup, and arrays represent
+frames, lookahead, or detached output. Clock uses mutable page holders to retain
+its circular nodes; generic list APIs and ownership contracts are unchanged.
 
 Add feature-local `components/`, `hooks/`, `types/`, and `utils/` when their first
-implementation is needed. Feature UI may depend on the core; the core must never
-depend on feature UI. Route-level composition belongs in
-`src/pages/memory-management/`.
+implementation is needed. Feature UI may depend on core; core must never depend
+on UI. Route-level composition belongs in `src/pages/memory-management/`.
+Dashboard and Memory Management page layouts are unchanged.
 
-Keep domain tests near implementations as `*.test.ts`, or in `tests/` when they
-span module boundaries. The existing Node-based Vitest configuration runs the
-linked list tests and is ready for future pure TypeScript algorithm tests.
+Colocated Vitest tests cover policy behavior and input validation, immutable
+historical snapshots, frame/link consistency, dirty bits, reference resets,
+complete hand-worked FIFO/LRU/OPT traces, Belady's anomaly, independently worked
+variant examples, exhaustive Optimal comparisons, and Second Chance/Clock
+equivalence. Application and generic list tests remain part of the same suite.
+
+Phase 4 may add orchestration, reference sequences, Optimal context delivery,
+statistics, and history when explicitly requested. Controls, playback, timers,
+charts, animations, and integrated educational content are not part of Phase 3.
