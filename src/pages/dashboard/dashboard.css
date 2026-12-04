@@ -1,7 +1,7 @@
 .feature-card {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-6);
+  gap: var(--space-8);
   padding: var(--space-8);
   border: 1px solid var(--color-accent-border);
   border-radius: var(--radius-lg);
@@ -25,17 +25,103 @@
   height: 2.75rem;
 }
 
+.feature-content {
+  min-width: 0;
+}
+
 .feature-content h2 {
-  margin-top: var(--space-3);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
 }
 
 .feature-content p {
   max-width: 65ch;
   margin-top: var(--space-3);
+  font-size: var(--font-size-lg);
 }
 
 .feature-content .button {
   margin-top: var(--space-6);
+  gap: var(--space-6);
+  font-size: var(--font-size-lg);
+}
+
+.supported-algorithms {
+  margin-top: var(--space-6);
+}
+
+.supported-algorithms h2,
+.coming-soon-heading h2 {
+  font-size: 1.25rem;
+}
+
+.algorithm-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.algorithm-chip {
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary-hover);
+  background: var(--color-primary-soft);
+  font-weight: 600;
+}
+
+.future-modules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-10);
+}
+
+.coming-soon-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-5);
+}
+
+.coming-soon-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.coming-soon-icon svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.coming-soon-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.coming-soon-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.coming-soon-content p {
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 64rem) {
+  .future-modules {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 40rem) {
@@ -53,5 +139,17 @@
   .feature-icon svg {
     width: 2rem;
     height: 2rem;
+  }
+
+  .feature-content .button {
+    width: 100%;
+  }
+
+  .coming-soon-card {
+    gap: var(--space-4);
+  }
+
+  .algorithm-chip {
+    padding-inline: var(--space-5);
   }
 }

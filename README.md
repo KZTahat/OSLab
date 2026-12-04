@@ -6,10 +6,12 @@ content. The initial focus is memory management and page replacement.
 
 ## Current status
 
-**Phase 4: simulation engine complete.** The Phase 1 application shell,
-Dashboard and Memory Management pages, navigation, shared page headers, CSS
-design tokens, and OS Lab metadata are preserved. Generic singly, doubly, and
-circular linked lists are implemented in pure TypeScript with comprehensive
+**Phase 5: Dashboard interface complete.** The Dashboard now provides a styled
+Memory Management feature card, an Open Simulator link, all eight supported
+algorithm labels, and informational CPU Scheduling and Disk Scheduling cards
+marked Coming Soon. The shared sidebar, page headers, CSS design tokens, and
+responsive navigation follow the approved design reference. Generic singly,
+doubly, and circular linked lists are implemented in pure TypeScript with comprehensive
 unit tests and documented APIs. Eight policies now reuse those lists: FIFO, LRU,
 LFU, MFU, Optimal, Second Chance, Clock, and NRU. Shared domain models, validated
 access semantics, stable physical frames, structured decisions, detached
@@ -18,8 +20,9 @@ simulation engine now adds validated reference parsing, sequence/manual executio
 statistics, history inspection, execution logs, subscriptions and isolated playback.
 
 The interactive simulator UI is **not implemented**. React controls, animations,
-and visualizations remain pending; the existing Dashboard and Memory Management
-layouts are preserved. Core execution and playback APIs are ready for integration.
+and visualizations remain pending for Phase 6. The Memory Management route still
+shows its existing scaffold; Open Simulator navigates to that workspace. Core
+execution and playback APIs are complete and ready for integration.
 
 ## Planned memory management functionality
 
@@ -96,6 +99,7 @@ src/
 ├── pages/
 │   ├── dashboard/
 │   │   ├── DashboardPage.tsx
+│   │   ├── components/ComingSoonCard.tsx
 │   │   └── dashboard.css
 │   └── memory-management/MemoryManagementPage.tsx
 ├── styles/
@@ -112,6 +116,7 @@ docs/
 ├── page-replacement-algorithms.md
 └── simulation-engine.md
 tests/
+├── dashboard.test.tsx
 └── routes.test.tsx
 ```
 
@@ -158,12 +163,25 @@ document title and move keyboard focus to the page heading.
 - `public/pages/os_lab_dashboard_page.png`
 - `public/pages/os_lab_memory_managment.png` (original filename preserved)
 
-The references guide color, typography, navigation, spacing, borders, and cards.
-They are unchanged and are not rendered as application backgrounds. Their sample
-results and advanced controls are intentionally outside Phase 1.
+The completed Dashboard follows the reference's indigo feature card, simple
+header, pill labels, sidebar, and secondary card layout using React, Lucide icons,
+and plain CSS. Labels come from the existing registry without creating policies;
+OPT is presented as Optimal for readability. All eight implemented algorithms
+are shown: FIFO, LRU, LFU, MFU, Optimal, Second Chance, Clock, and NRU.
+
+CPU Scheduling and Disk Scheduling replace the reference's older future-module
+and study-notes placeholders. They are informational, with no links or routes.
+Future cards stack at 1024px and below; the existing navigation moves above the
+content at 768px and below. Algorithm labels wrap and the feature card stacks on
+small screens. Semantic headings, decorative icons, visible focus indicators,
+the skip link, and reduced-motion support preserve keyboard accessibility.
+
+The reference images are unchanged and are not rendered as application assets.
+Their simulator controls and sample execution results remain future work.
 
 ## Next phase
 
-Phase 5 can add React simulator controls, memory/frame and linked list rendering,
-statistics presentation, execution log views and animations when explicitly
-authorized. Phase 4 completes the core and leaves all existing UI layouts unchanged.
+Phase 6 will integrate the completed simulation engine with React controls,
+memory/frame and linked list visualizations, playback, statistics, execution logs,
+animations, and educational algorithm content when explicitly authorized. Phase 5
+completes only the Dashboard and necessary shared layout refinements.

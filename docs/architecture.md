@@ -44,8 +44,9 @@ the skip link moves focus to the main landmark without changing the hash route.
 
 The dashboard and memory management references establish an indigo accent, cool
 white surfaces, pale borders, rounded cards, and a restrained academic layout.
-Their example controls, statistics, execution states, and future modules are not
-implemented in Phase 1. All interface elements are React, CSS, and Lucide icons.
+The Dashboard is implemented in Phase 5; simulator controls, statistics, and
+execution visualizations remain pending for Phase 6. All interface elements are
+React, CSS, and Lucide icons.
 Typography uses a local system font stack; no external font service is required.
 
 Tokens in `tokens.css` cover color, semantic states, type, spacing, corners,
@@ -111,5 +112,16 @@ before committing a new session. Subscribers observe coherent transitions; their
 failures cannot invalidate committed state. Unexpected policy failures disable
 execution until reset/reconfiguration without claiming transactional rollback.
 
+Phase 5 completes the Dashboard, reusing `PageHeader` and the shared shell.
+`pages/dashboard/components/ComingSoonCard.tsx` provides the repeated placeholder
+structure with a Lucide icon, title, description, and explicit availability label.
+It has no memory-specific dependencies or interaction. Single-use feature and
+algorithm section markup stays in the Dashboard instead of speculative abstractions.
+The Dashboard reads registry identifiers and short names without creating policies;
+the presentation-only Optimal label expands the registry's OPT abbreviation.
+No simulation engine is instantiated or integrated with React.
+
+Future cards use two columns on wide desktops and stack at 64rem and below.
+The existing 48rem navigation breakpoint and independent desktop scrolling remain.
 Final simulator controls, visualizations, animations and integrated educational
-content remain Phase 5 work. No React hook or UI component was added in Phase 4.
+content remain Phase 6 work. No React hook or UI component was added in Phase 4.
