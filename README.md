@@ -6,25 +6,27 @@ content. The initial focus is memory management and page replacement.
 
 ## Current status
 
-**Phase 3: page replacement policies complete.** The Phase 1 application shell,
+**Phase 4: simulation engine complete.** The Phase 1 application shell,
 Dashboard and Memory Management pages, navigation, shared page headers, CSS
 design tokens, and OS Lab metadata are preserved. Generic singly, doubly, and
 circular linked lists are implemented in pure TypeScript with comprehensive
 unit tests and documented APIs. Eight policies now reuse those lists: FIFO, LRU,
 LFU, MFU, Optimal, Second Chance, Clock, and NRU. Shared domain models, validated
 access semantics, stable physical frames, structured decisions, detached
-snapshots, and a policy registry are implemented and tested.
+snapshots, and a policy registry are implemented and tested. A framework-independent
+simulation engine now adds validated reference parsing, sequence/manual execution,
+statistics, history inspection, execution logs, subscriptions and isolated playback.
 
-The interactive simulator is **not implemented**. The simulation engine,
-execution controls, aggregate statistics, animations, and visualizations remain
-pending; the existing Dashboard and Memory Management layouts are preserved.
+The interactive simulator UI is **not implemented**. React controls, animations,
+and visualizations remain pending; the existing Dashboard and Memory Management
+layouts are preserved. Core execution and playback APIs are ready for integration.
 
 ## Planned memory management functionality
 
-- Simulation engine integration of the eight implemented policies.
+- React integration of the completed simulation engine.
 - Memory frame and linked list visualizations.
-- Step-by-step and automatic execution with an execution log.
-- Page hit/fault statistics and educational explanations.
+- UI controls for the implemented step-by-step, playback and log APIs.
+- Statistics presentation and integrated educational explanations.
 
 These items are a roadmap, not currently available functionality. Later OS
 modules can be introduced as independent features without replacing the shell.
@@ -67,7 +69,7 @@ runtime using your preferred Node manager. Open the local URL printed by Vite.
 | `npm run build` | Type-check and build production files into `dist/` |
 | `npm run preview` | Serve the production build locally |
 
-Vitest uses the Node environment for linked list and policy unit tests and route smoke
+Vitest uses the Node environment for linked list, policy and engine unit tests and route smoke
 tests. Route tests render with React's server renderer, so no DOM test
 library is needed. Tests can live in `tests/` or alongside code as `*.test.ts`
 or `*.test.tsx`. Browser interactions and CSS layout require browser verification;
@@ -89,7 +91,7 @@ src/
 │   └── core/
 │       ├── data-structures/        # Generic nodes, three lists, and unit tests
 │       ├── algorithms/             # Eight policies, contract, factory, and tests
-│       ├── engine/                 # Reserved for Phase 4
+│       ├── engine/                 # Simulation, parser, history, playback, logs, and tests
 │       └── models/                 # Memory domain, results, events, snapshots
 ├── pages/
 │   ├── dashboard/
@@ -107,15 +109,16 @@ public/
 docs/
 ├── architecture.md
 ├── linked-lists.md
-└── page-replacement-algorithms.md
+├── page-replacement-algorithms.md
+└── simulation-engine.md
 tests/
 └── routes.test.tsx
 ```
 
 The `data-structures/` directory contains generic node interfaces, a small shared
 list interface, three linked list classes, and their tests. Policies and their
-tests live in `algorithms/`; shared memory types live in `models/`. Only `engine/`
-still contains a `.gitkeep` file.
+tests live in `algorithms/`; shared memory types live in `models/`. Simulation
+orchestration and its tests live in `engine/`.
 Feature-specific UI, hooks, types, utilities, and assets will be added as needed.
 Shared components stay separate from feature code. Core implementations remain
 independent of React and the DOM; list order is maintained with actual node links.
@@ -126,6 +129,9 @@ public APIs, examples, complexity tables, invariants, and edge-case contracts.
 See the [page replacement guide](docs/page-replacement-algorithms.md) for the
 policy API, algorithm definitions, pseudocode, deterministic variants, complexity,
 snapshot and event contracts, and academic regression cases.
+
+See the [simulation engine guide](docs/simulation-engine.md) for configuration,
+execution, parsing, playback, statistics, history, events, and UI integration APIs.
 
 See [architecture and coding conventions](docs/architecture.md) for boundaries,
 formatting rules, and future extensibility.
@@ -158,7 +164,6 @@ results and advanced controls are intentionally outside Phase 1.
 
 ## Next phase
 
-Phase 4 can integrate the policies into a simulation engine when explicitly
-authorized. Reference-sequence orchestration, statistics, playback, history,
-detailed page interfaces, controls, and visualizations remain future work.
-Phase 3 stops at independently testable policy behavior.
+Phase 5 can add React simulator controls, memory/frame and linked list rendering,
+statistics presentation, execution log views and animations when explicitly
+authorized. Phase 4 completes the core and leaves all existing UI layouts unchanged.

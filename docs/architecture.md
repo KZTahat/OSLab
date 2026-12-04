@@ -8,14 +8,15 @@
 - `src/pages/`: route-level composition. Pages do not own simulation algorithms.
 - `src/features/memory-management/`: the independent memory management module.
 - `src/features/memory-management/core/`: React-independent TypeScript. Generic
-  linked lists, memory domain models, and eight policies are implemented; the
-  simulation engine remains future work.
+  linked lists, memory domain models, eight policies and the simulation engine
+  are implemented.
   See the feature README for the layer boundaries.
 - `src/styles/`: design tokens, reset, typography, and shared visual primitives.
 - `public/pages/`: approved, unchanged design references, not application assets.
 - `tests/`: application integration checks. Linked list unit tests are colocated
   with their implementations in `core/data-structures/`. Policy tests are
-  colocated in `core/algorithms/`.
+  colocated in `core/algorithms/`; engine, playback and integration tests are
+  colocated in `core/engine/`.
 
 Add another OS module under `features/`, its page under `pages/`, and its route and
 navigation item when it is implemented. Shared `hooks/`, `types/`, `utils/`, and
@@ -91,10 +92,24 @@ page in place without rewriting readonly node values or links. List scans finish
 before structural mutation; Second Chance uses endpoint operations outside live
 traversals. Snapshots copy domain metadata and serialize links to node IDs.
 
-The future engine will provide Optimal's explicit suffix after each current
-reference. NRU uses deterministic reference-count resets and FIFO class ties.
+The engine provides Optimal's explicit suffix after each current reference. NRU uses deterministic reference-count resets and FIFO class ties.
 Neither policy requires browser timers or a UI dependency.
 
-Simulation state orchestration, controls, visualizations, aggregate statistics,
-execution history, and integrated educational content remain future work.
-Do not begin Phase 4 without an explicit instruction.
+Phase 4 adds `core/engine/`: `SimulationEngine`, typed state/configuration,
+reference parsing, incremental statistics, immutable history, execution logs,
+subscriptions and `PlaybackController`. See the [engine guide](simulation-engine.md).
+The engine uses the policy factory and owns one policy per session; algorithms and
+models do not depend on the engine. Execution input modes (sequence/manual) are
+separate from playback. Only the playback adapter uses timers; scheduling is
+injectable and pending callbacks are invalidated on session changes or disposal.
+
+The live policy always represents the latest execution. A separate cursor selects
+recorded policy/statistics for inspection; continuing requires returning to the
+latest position. Owned detached snapshots are deeply frozen and cached, allowing
+adjacent history steps to share immutable boundaries. Configuration is prepared
+before committing a new session. Subscribers observe coherent transitions; their
+failures cannot invalidate committed state. Unexpected policy failures disable
+execution until reset/reconfiguration without claiming transactional rollback.
+
+Final simulator controls, visualizations, animations and integrated educational
+content remain Phase 5 work. No React hook or UI component was added in Phase 4.

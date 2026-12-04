@@ -1,7 +1,8 @@
 # Memory management feature
 
-Phases 2 and 3 provide generic linked lists and eight page replacement policies.
-The simulation engine and interactive simulator UI remain unimplemented.
+Phases 2–4 provide generic linked lists, eight page replacement policies and a
+framework-independent simulation engine. The interactive simulator UI remains
+unimplemented.
 
 Core implementations use pure TypeScript with no React, DOM, animation, or UI imports:
 
@@ -12,7 +13,9 @@ Core implementations use pure TypeScript with no React, DOM, animation, or UI im
   access results and decisions, structured events, and copied policy snapshots.
 - `algorithms/`: FIFO, LRU, LFU, MFU, Optimal, Second Chance, Clock, and NRU;
   a shared policy contract, memory bookkeeping, registry/factory, and tests.
-- `engine/`: reserved for Phase 4 orchestration; only this directory has `.gitkeep`.
+- `engine/`: validated configuration and reference parsing, sequence/manual execution,
+  incremental statistics, immutable history inspection, derived capabilities,
+  subscriptions, execution logs, and an injectable playback controller.
 
 See the [policy implementation guide](../../../docs/page-replacement-algorithms.md)
 for complete APIs, pseudocode, complexity accounting, and regression cases.
@@ -41,6 +44,13 @@ complete hand-worked FIFO/LRU/OPT traces, Belady's anomaly, independently worked
 variant examples, exhaustive Optimal comparisons, and Second Chance/Clock
 equivalence. Application and generic list tests remain part of the same suite.
 
-Phase 4 may add orchestration, reference sequences, Optimal context delivery,
-statistics, and history when explicitly requested. Controls, playback, timers,
-charts, animations, and integrated educational content are not part of Phase 3.
+See the [simulation engine guide](../../../docs/simulation-engine.md) for its public
+API, usage examples, lifecycle, input syntax, timing and memory costs. The engine
+creates policies through the existing factory, supplies Optimal's complete suffix,
+and preserves NRU configuration and all policy event semantics. Histories use
+one-based steps and position zero for initial state; inspection never rolls back
+the live policy. Public engine views are detached and deeply frozen.
+
+Phase 5 may add React integration, controls, charts, frame/list rendering,
+animations and educational content when requested. No UI changes were made in
+Phase 4, and no existing policy or generic list contracts changed.
