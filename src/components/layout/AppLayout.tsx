@@ -6,12 +6,12 @@ import './layout.css'
 export function AppLayout() {
   const { pathname } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
+  const pageRef = useRef<HTMLDivElement>(null)
   const previousPath = useRef(pathname)
 
   useEffect(() => {
     if (previousPath.current !== pathname) {
-      mainRef.current?.scrollTo(0, 0)
-      window.scrollTo(0, 0)
+      pageRef.current?.scrollTo(0, 0)
       mainRef.current?.querySelector('h1')?.focus({ preventScroll: true })
       previousPath.current = pathname
     }
@@ -31,7 +31,7 @@ export function AppLayout() {
       </a>
       <Sidebar />
       <main className="main-content" id="main-content" ref={mainRef} tabIndex={-1}>
-        <div className="page-content">
+        <div className="page-content" ref={pageRef}>
           <Outlet />
         </div>
       </main>
