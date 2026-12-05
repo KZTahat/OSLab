@@ -1,11 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { BookOpen, ChartNoAxesColumnIncreasing, ListOrdered } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, ListOrdered } from 'lucide-react'
 import type { SimulationSnapshot, SimulationStep } from '../core/engine/SimulationState'
 import type { Presentation, SimulatorSession } from '../animation/SimulatorSession'
 import { createExecutionLog, formatExecutionLog } from '../core/engine/ExecutionLog'
-import { algorithmRegistry } from '../core/algorithms/algorithmRegistry'
-import type { AlgorithmId } from '../core/models/PolicySnapshot'
-import { algorithmNotes, describeEvent, describeReason } from '../utils/presentation'
+import { describeEvent, describeReason } from '../utils/presentation'
 
 export function ReferenceSequence({
   simulation,
@@ -287,30 +285,6 @@ export function ExecutionLog({
           ))}
         </ol>
       )}
-    </section>
-  )
-}
-
-export function AlgorithmDetails({ algorithm }: { algorithm: AlgorithmId }) {
-  const descriptor = algorithmRegistry.find((entry) => entry.id === algorithm)
-
-  return (
-    <section className="panel mm-education" aria-labelledby="details-title">
-      <div className="section-heading">
-        <BookOpen aria-hidden="true" />
-        <h2 id="details-title">Understanding {descriptor?.displayName}</h2>
-      </div>
-      <p>
-        This simulator uses a {descriptor?.structure} linked list to track the policy’s resident
-        pages. Physical frame indexes stay fixed even when the list order changes.
-      </p>
-      <h3>Reading the visualization</h3>
-      <p>{algorithmNotes[algorithm].metadata}</p>
-      <p className="mm-hint">
-        Candidate and victim labels show recorded decisions. Event facts describe operations in
-        order; the full diagram transitions between verified before/after snapshots. Expanded
-        examples, pseudocode, tradeoffs, complexity and academic references are planned for Phase 7.
-      </p>
     </section>
   )
 }

@@ -1,0 +1,121 @@
+{
+  "node": "v24.21.0",
+  "browser": "159.0.8154.6",
+  "results": [
+    {
+      "check": "Keyboard disclosure, focus indicator, default expanded",
+      "passed": true
+    },
+    {
+      "algorithm": "FIFO",
+      "title": "Belady’s anomaly: three frames",
+      "hits": 3,
+      "faults": 9,
+      "writeBacks": 0
+    },
+    {
+      "algorithm": "FIFO",
+      "title": "Belady’s anomaly: four frames",
+      "hits": 2,
+      "faults": 10,
+      "writeBacks": 0
+    },
+    {
+      "algorithm": "FIFO",
+      "title": "A dirty page needs write-back",
+      "hits": 1,
+      "faults": 2,
+      "writeBacks": 1
+    },
+    {
+      "algorithm": "LRU",
+      "title": "A hit changes the next victim",
+      "hits": 1,
+      "faults": 4,
+      "writeBacks": 0
+    },
+    {
+      "algorithm": "LFU",
+      "title": "Keep the frequent page: LFU",
+      "hits": 1,
+      "faults": 3,
+      "writeBacks": 0
+    },
+    {
+      "algorithm": "MFU",
+      "title": "Evict the frequent page: MFU",
+      "hits": 1,
+      "faults": 3,
+      "writeBacks": 0
+    },
+    {
+      "algorithm": "Optimal",
+      "title": "Look ahead to the farthest next use",
+      "hits": 2,
+      "faults": 5,
+      "writeBacks": 0
+    },
+    {
+      "algorithm": "Second Chance",
+      "title": "Clear, rotate, then choose",
+      "hits": 2,
+      "faults": 5,
+      "writeBacks": 0
+    },
+    {
+      "algorithm": "Clock",
+      "title": "Follow the Clock hand",
+      "hits": 2,
+      "faults": 5,
+      "writeBacks": 0
+    },
+    {
+      "algorithm": "NRU",
+      "title": "Four classes and a dirty eviction",
+      "hits": 2,
+      "faults": 6,
+      "writeBacks": 1
+    },
+    {
+      "algorithm": "NRU",
+      "title": "Change the reset interval",
+      "hits": 0,
+      "faults": 3,
+      "writeBacks": 0
+    },
+    {
+      "width": 1440,
+      "algorithms": 8,
+      "educationAndResourcesOverflow": false
+    },
+    {
+      "width": 1024,
+      "algorithms": 8,
+      "educationAndResourcesOverflow": false
+    },
+    {
+      "width": 768,
+      "algorithms": 8,
+      "educationAndResourcesOverflow": false
+    },
+    {
+      "width": 375,
+      "algorithms": 8,
+      "educationAndResourcesOverflow": false
+    },
+    {
+      "width": 320,
+      "algorithms": 8,
+      "educationAndResourcesOverflow": false
+    },
+    {
+      "check": "Keyboard citation navigation preserves route",
+      "passed": true
+    },
+    {
+      "check": "Load Example cancels playback and active presentation without restarting",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

@@ -6,7 +6,7 @@ content. The initial focus is memory management and page replacement.
 
 ## Current status
 
-**Phase 6: Memory Management Simulator implemented.** The Dashboard and shared
+**Phase 7: Educational Content implemented.** The Dashboard and shared
 responsive shell lead into a functional educational simulator for FIFO, LRU,
 LFU, MFU, Optimal, Second Chance, Clock and NRU. The existing pure TypeScript
 linked lists, policies and simulation engine remain unchanged.
@@ -45,8 +45,14 @@ per session; the underlying core supports broader inputs. Full details, lifecycl
 visualization limitations and test coverage are in the
 [memory management guide](src/features/memory-management/README.md).
 
-Phase 7 will expand the integrated educational section with examples, pseudocode,
-tradeoffs, complexity and academic references. Deployment remains Phase 8 work.
+**Study Notes** explain the selected policy before configuration and can be
+collapsed. **Algorithm Insights** follow the execution log with implementation
+complexity, tradeoffs, characteristics and 11 verified interactive examples.
+**Resources & References** provide two academic sources per algorithm from a
+shared registry. **Load Example** safely resets configuration and progress, then
+lets you start or step manually. See the [education guide and Phase 7 completion
+record](docs/educational-content.md) for architecture, sources and verified results.
+Deployment remains Phase 8 work.
 CPU Scheduling and Disk Scheduling remain informational Coming Soon cards.
 
 ## Stack
@@ -94,9 +100,10 @@ Tests live in `tests/` or alongside code as `*.test.ts` or `*.test.tsx`. The opt
 `tests/browser-memory-management.mjs` runner checks actual Chromium layout and
 interaction; screenshots and results live in `docs/screenshots/phase-6/`.
 
-Phase 6 verification on Node 24.21.0 passes TypeScript, ESLint, all **634 tests**,
-and the production build. Chromium checks cover all eight algorithms, compatible
-manual modes, academic examples, playback/history, and widths from 320 to 1440 px
+Phase 7 verification on Node 24.21.0 passes TypeScript, ESLint, all **681 tests**
+(634 existing + 47 new), and the production build (with an advisory bundle-size
+warning). Chromium checks cover all eight algorithms, compatible manual modes,
+academic examples, playback/history, and widths from 320 to 1440 px
 with no console errors. See the feature guide for detailed verification results.
 
 ## Project structure
@@ -114,6 +121,7 @@ src/
 │   ├── README.md
 │   ├── animation/                  # Presentation lifecycle, gated scheduling, tests
 │   ├── components/                 # Configuration, controls, diagrams, logs, statistics
+│   ├── education/                  # Typed content, examples, academic sources and tests
 │   ├── hooks/useMemorySimulator.ts # React external-store integration
 │   ├── utils/presentation.ts       # Structured event explanations
 │   └── core/
@@ -141,13 +149,17 @@ docs/
 ├── architecture.md
 ├── linked-lists.md
 ├── page-replacement-algorithms.md
+├── educational-content.md
 ├── screenshots/phase-6/
+├── screenshots/phase-7/
 └── simulation-engine.md
 tests/
 ├── dashboard.test.tsx
 ├── routes.test.tsx
 ├── memory-management.test.tsx
-└── browser-memory-management.mjs
+├── browser-memory-management.mjs
+├── memory-education.test.tsx
+└── browser-memory-education.mjs
 ```
 
 The `data-structures/` directory contains generic node interfaces, a small shared
@@ -214,7 +226,7 @@ and statistics are not copied. Verification screenshots are in
 
 ## Next phase
 
-Phase 7 will expand algorithm explanations, worked examples, pseudocode,
-advantages/disadvantages, complexity and academic references within the existing
-Memory Management page. No new application pages or deployment work are included
-in Phase 6.
+Phase 7 is complete. Deployment remains Phase 8 work; CPU Scheduling and Disk
+Scheduling remain outside this phase. No new routes or production dependencies
+were introduced. Phase 7 screenshots and browser results are in
+[docs/screenshots/phase-7](docs/screenshots/phase-7/).

@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { PageHeader } from '../../components/common/PageHeader'
 import { useMemorySimulator } from '../../features/memory-management/hooks/useMemorySimulator'
@@ -11,22 +12,41 @@ import {
   PhysicalMemory,
 } from '../../features/memory-management/components/Visualizations'
 import {
-  AlgorithmDetails,
   CurrentOperation,
   ExecutionLog,
   ReferenceSequence,
   SimulationStatistics,
 } from '../../features/memory-management/components/SessionResults'
 import type { AlgorithmId } from '../../features/memory-management/core/models/PolicySnapshot'
+import {
+  AlgorithmInsights,
+  ResourcesReferences,
+  StudyNotes,
+} from '../../features/memory-management/components/Education'
+import type { PracticalExample } from '../../features/memory-management/education/types'
 import './memory-management.css'
 
 export function MemoryManagementPage() {
   const { session, simulation, presentation, error, history, reducedMotion } = useMemorySimulator()
+  const configurationArea = useRef<HTMLDivElement>(null)
+  const [loadedExample, setLoadedExample] = useState<{ sessionId: number; title: string } | null>(
+    null,
+  )
   const algorithm = simulation.configuration?.algorithm ?? 'fifo'
   const policy =
     presentation && presentation.eventIndex < presentation.step.result.events.length
       ? presentation.step.before
       : simulation.policy
+
+  function loadExample(example: PracticalExample) {
+    session.configure(example.configuration)
+    const view = session.getSnapshot()
+    if (view.error) return
+
+    setLoadedExample({ sessionId: view.simulation.sessionId, title: example.title })
+    configurationArea.current?.focus({ preventScroll: true })
+    configurationArea.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
 
   function selectAlgorithm(next: AlgorithmId) {
     if (next === algorithm || !simulation.configuration) return
@@ -55,11 +75,24 @@ export function MemoryManagementPage() {
       />
       <div className="mm-workspace">
         <AlgorithmSelector selected={algorithm} onSelect={selectAlgorithm} />
-        <SimulatorConfiguration
-          key={`configuration-${simulation.sessionId}`}
-          simulation={simulation}
-          session={session}
-        />
+        <StudyNotes algorithm={algorithm} />
+        <div
+          ref={configurationArea}
+          className="mm-configuration-area"
+          tabIndex={-1}
+          role="group"
+          aria-label="Simulator configuration area"
+        >
+          <p role="status" className="mm-example-notice">
+            {loadedExample?.sessionId === simulation.sessionId &&
+              `Loaded: ${loadedExample.title}. Use Next Step or Run when ready.`}
+          </p>
+          <SimulatorConfiguration
+            key={`configuration-${simulation.sessionId}`}
+            simulation={simulation}
+            session={session}
+          />
+        </div>
         <SimulatorControls simulation={simulation} session={session} busy={presentation !== null} />
         {(error || simulation.status === 'failed') && (
           <p role="alert" className="mm-error">
@@ -87,7 +120,8 @@ export function MemoryManagementPage() {
         <CurrentOperation simulation={simulation} presentation={presentation} />
         <SimulationStatistics simulation={simulation} />
         <ExecutionLog simulation={simulation} history={history} session={session} />
-        <AlgorithmDetails algorithm={algorithm} />
+        <AlgorithmInsights algorithm={algorithm} onLoadExample={loadExample} />
+        <ResourcesReferences algorithm={algorithm} />
       </div>
     </MotionConfig>
   )

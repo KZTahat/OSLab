@@ -1,6 +1,6 @@
 # Memory management feature
 
-Phase 6 provides the complete interactive simulator on `/memory-management`.
+Phases 6 and 7 provide the interactive simulator and integrated educational content on `/memory-management`.
 The Dashboard and shared responsive navigation remain unchanged. All eight
 policies execute through the framework-independent simulation engine: FIFO,
 LRU, LFU, MFU, Optimal, Second Chance, Clock and NRU.
@@ -75,8 +75,11 @@ features/memory-management/
 ├── components/
 │   ├── Configuration.tsx
 │   ├── Controls.tsx
+│   ├── Education.tsx
+│   ├── education.css
 │   ├── SessionResults.tsx
 │   └── Visualizations.tsx
+├── education/            # Typed content, examples, academic references and engine checks
 ├── hooks/
 │   └── useMemorySimulator.ts
 ├── utils/
@@ -144,10 +147,16 @@ Clock scanning is animated with a labeled hand marker rather than a physical
 sweeping clock arm. The simulator represents educational memory and simulated
 I/O, not hardware measurements. No comparison dashboard or additional pages exist.
 
-The full-width educational section explains the selected structure and visual
-metadata. Phase 7 remains responsible for expanded explanations, worked examples,
-pseudocode, advantages/disadvantages, complexity and academic references.
-Deployment remains outside Phase 6.
+Study Notes now appear before configuration, expanded by default. Algorithm
+Insights follow the log; Resources & References finish the page. All three update
+with algorithm selection. Eleven Load Example actions apply complete verified
+configurations through the existing session lifecycle without starting playback.
+The old visualization guidance is retained in Insights.
+
+See the [Phase 7 education guide](../../../docs/educational-content.md) for the
+typed content/reference registries, academic source verification, per-algorithm
+coverage, all example results, extension instructions, and completion record.
+Deployment remains outside this phase.
 
 ## Verification
 
@@ -207,3 +216,19 @@ and screenshots: [overview](../../../docs/screenshots/phase-6/overview.png),
 [NRU](../../../docs/screenshots/phase-6/nru.png),
 [mobile](../../../docs/screenshots/phase-6/mobile-full.png), and
 [statistics/history/education](../../../docs/screenshots/phase-6/statistics-history-education.png).
+
+## Phase 7 verification
+
+Node 24.21.0: **681 tests across 25 files** pass, including the unchanged 634-test
+suite and 47 new education tests. TypeScript, ESLint and production build pass;
+Vite advises that the main JS chunk exceeds 500 kB. Content tests check all eight
+algorithms, source metadata, reference associations, all 11 deterministic results
+and intermediate policy facts. React tests cover disclosure, switching, example
+configuration, session cancellation, focus, references and restrictions.
+
+`tests/browser-memory-education.mjs` adds keyboard and responsive checks for all
+eight algorithms at 1440, 1024, 768, 375 and 320px, example execution and playback
+cancellation. The existing Phase 6 browser checks are retained. Phase 7 screenshots
+and results are in [docs/screenshots/phase-7](../../../docs/screenshots/phase-7/).
+See the [completion record](../../../docs/educational-content.md#verification-and-completion-record)
+for source access limitations, screenshot paths and reproducible browser commands.

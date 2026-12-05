@@ -123,7 +123,7 @@ The Dashboard does not instantiate a simulation engine.
 Future cards use two columns on wide desktops and stack at 64rem and below.
 The existing 48rem navigation breakpoint and independent desktop scrolling remain.
 Phase 6 completes simulator controls, visualizations, animations and concise
-integrated educational content. Expanded educational material remains Phase 7.
+integrated educational content. Phase 7 now adds expanded educational material and academic references.
 
 
 ## Phase 6 React and presentation boundary
@@ -168,3 +168,20 @@ outcomes and concise educational content; `utils/presentation.ts` formats facts.
 The feature README describes UI limits and unsupported intermediate states.
 No core changes or production dependencies were required. jsdom and React Testing
 Library provide focused observable UI tests alongside existing pure core tests.
+
+
+## Phase 7 educational boundary
+
+`education/` holds readonly content, examples and a shared academic reference
+registry. A mapped `AlgorithmId` type enforces full coverage and associates each
+example with the correct policy. Content imports core types but never runs the
+engine; engine-based verification belongs in tests. Reference metadata is local
+and makes no runtime network requests.
+
+`components/Education.tsx` renders Study Notes, Algorithm Insights and Resources
+& References. The route loads examples through existing `session.configure()`;
+its session-ID key refreshes configuration drafts. This reuses pause, presentation
+cancellation, validation and reset behavior without modifying simulation logic.
+Internal citations explicitly preserve the routing hash. External sources use
+secure new-tab links. See [educational content](educational-content.md) for
+maintenance, source provenance, tests and the Phase 7 completion record.
