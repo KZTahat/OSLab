@@ -26,9 +26,9 @@ describe('application routes', () => {
     const markup = renderRoute('/memory-management')
 
     expect(markup).toContain('>Memory Management Simulator</h1>')
-    expect(markup).toContain('Simulations are not available yet.')
+    expect(markup).toContain('Physical Memory')
     expect(markup).toMatch(/aria-current="page"[^>]*href="\/memory-management"/)
-    expect(markup).not.toContain('<button')
+    expect(markup).toContain('Next Step')
   })
 
   it.each(['/', '/memory-management'])('keeps only supported navigation on %s', (path) => {
@@ -45,11 +45,11 @@ describe('application routes', () => {
     }
   })
 
-  it('connects the primary Dashboard action to the existing simulator scaffold', () => {
+  it('connects the primary Dashboard action to the interactive simulator', () => {
     const markup = renderRoute('/')
     const destination = markup.match(/<a\b[^>]*href="([^"]+)"[^>]*>Open Simulator/)?.[1]
 
     expect(destination).toBe('/memory-management')
-    expect(renderRoute(destination ?? '')).toContain('>Simulator workspace</h2>')
+    expect(renderRoute(destination ?? '')).toContain('>Simulator Configuration</h2>')
   })
 })

@@ -1,56 +1,209 @@
 # Memory management feature
 
-Phases 2–4 provide generic linked lists, eight page replacement policies and a
-framework-independent simulation engine. The interactive simulator UI remains
-unimplemented.
+Phase 6 provides the complete interactive simulator on `/memory-management`.
+The Dashboard and shared responsive navigation remain unchanged. All eight
+policies execute through the framework-independent simulation engine: FIFO,
+LRU, LFU, MFU, Optimal, Second Chance, Clock and NRU.
 
-Core implementations use pure TypeScript with no React, DOM, animation, or UI imports:
+## Using the simulator
 
-- `data-structures/`: unchanged generic singly, doubly, and circular linked lists,
-  shared interfaces, and colocated Vitest tests. See the
-  [linked list guide](../../../docs/linked-lists.md).
-- `models/`: page references, resident metadata, physical frames, discriminated
-  access results and decisions, structured events, and copied policy snapshots.
-- `algorithms/`: FIFO, LRU, LFU, MFU, Optimal, Second Chance, Clock, and NRU;
-  a shared policy contract, memory bookkeeping, registry/factory, and tests.
-- `engine/`: validated configuration and reference parsing, sequence/manual execution,
-  incremental statistics, immutable history inspection, derived capabilities,
-  subscriptions, execution logs, and an injectable playback controller.
+Select an algorithm, edit configuration drafts, then choose **Apply & reset**.
+Switching algorithms immediately starts a fresh compatible session using the
+applied capacity and sequence. Draft configuration edits are not applied until
+submitted. Switching from manual mode to Optimal creates an empty sequence;
+enter the future reference string before executing.
 
-See the [policy implementation guide](../../../docs/page-replacement-algorithms.md)
-for complete APIs, pseudocode, complexity accounting, and regression cases.
-Instantiate a class with capacity or use `createPolicy({ algorithm, capacity })`.
-Process one request with `access({ pageId, operation })`; operation defaults to
-read. Every Optimal access requires `{ futureReferences }` containing the complete
-suffix after the current reference, including an explicit empty final suffix.
-NRU accepts `options: { resetInterval }` through the factory; its default is four
-successful accesses, clearing R before accesses 5, 9, etc., without clearing M.
+The sequence parser accepts non-negative safe integer page identifiers separated
+by commas or whitespace. `7, R0, W1` reads pages 7 and 0, then writes page 1.
+Prefixes are case-insensitive; bare identifiers are reads. Empty sequences are
+valid and complete without executing. Invalid tokens produce inline errors.
+Manual mode accepts one bare page identifier and a separate read/write selector;
+Enter submits the form. Optimal requires the predefined future sequence.
+NRU exposes its positive safe integer reset interval (default 4). Resets clear R
+before accesses 5, 9, etc., preserving modified bits M.
 
-All policies expose copied residents, frames, node order, metadata, and complete
-snapshots. Results distinguish hits, faults using free frames, and replacements,
-and expose ordered educational events. No live nodes escape. Linked nodes are
-authoritative for ordering; auxiliary Maps provide lookup, and arrays represent
-frames, lookahead, or detached output. Clock uses mutable page holders to retain
-its circular nodes; generic list APIs and ownership contracts are unchanged.
+**Next Step** executes one reference at the live position. **Run / Pause / Resume**
+controls automatic execution. Speed sets the delay for each ordered policy event
+and the pause between references: slow 1000 ms, normal 500 ms, fast 150 ms.
+After the event trace, a 300 ms settling phase lets the final Motion transitions
+finish before another reference is accepted. Pause stops future references and
+allows the current presentation to finish. Reset cancels presentation/playback,
+clears history/statistics, and retains the applied configuration.
 
-Add feature-local `components/`, `hooks/`, `types/`, and `utils/` when their first
-implementation is needed. Feature UI may depend on core; core must never depend
-on UI. Route-level composition belongs in `src/pages/memory-management/`.
-Dashboard and Memory Management page layouts are unchanged.
+**Previous Step**, **Next Recorded Step**, **Initial State**, selectable log entries,
+and **Return to Latest** inspect immutable history without replaying the policy.
+Selecting a log entry during playback pauses it and settles the visualization.
+Reference highlighting, memory, and statistics follow the inspected step;
+the log retains the full recorded history. Historical inspection cannot branch
+execution. Return to the latest state to continue.
 
-Colocated Vitest tests cover policy behavior and input validation, immutable
-historical snapshots, frame/link consistency, dirty bits, reference resets,
-complete hand-worked FIFO/LRU/OPT traces, Belady's anomaly, independently worked
-variant examples, exhaustive Optimal comparisons, and Second Chance/Clock
-equivalence. Application and generic list tests remain part of the same suite.
+## Visualization and statistics
 
-See the [simulation engine guide](../../../docs/simulation-engine.md) for its public
-API, usage examples, lifecycle, input syntax, timing and memory costs. The engine
-creates policies through the existing factory, supplies Optimal's complete suffix,
-and preserves NRU configuration and all policy event semantics. Histories use
-one-based steps and position zero for initial state; inspection never rolls back
-the live policy. Public engine views are detached and deeply frozen.
+Physical frames use fixed indexes and show empty/resident, clean/dirty, hit,
+candidate, arrival, eviction and simulated write-back facts. Linked nodes use
+session-scoped node IDs, with SVG arrows derived from actual next/previous IDs.
+LRU movement preserves its node identity and frame. Clock has a circular layout,
+closed next connections, stable node reuse, and a labeled hand. Second Chance
+rotation preserves pages/frames but allocates new nodes, matching the core.
 
-Phase 5 may add React integration, controls, charts, frame/list rendering,
-animations and educational content when requested. No UI changes were made in
-Phase 4, and no existing policy or generic list contracts changed.
+LFU/MFU show residency frequency counters. Optimal candidate events expose
+future use (one-based distance from the current reference, or never again).
+Clock and Second Chance show R; NRU shows R, M, class and next reset boundary.
+Candidate, victim, bit-clear, hand, metadata and write-back events appear in their
+actual order. LFU/MFU/Optimal/NRU decisions include FIFO tie-breaking when recorded.
+
+The diagram holds the verified before-snapshot during the event trace. Event
+highlights and explicit event facts do not claim to be a full intermediate memory
+snapshot. The engine has already committed the reference, so progress and
+statistics describe the completed reference while its trace is playing; the UI
+labels this distinction. Both diagrams then settle to the verified after-snapshot.
+
+Statistics use the engine's inspected totals: references, hits, faults,
+replacements, hit/fault ratios, reads/writes, clean/dirty evictions, and simulated
+disk reads/write-backs. Ratios use two decimal places, including initial 0.00%.
+The log derives concise outcomes using the existing execution-log utilities and
+expands to the full structured event trace. Playback follows the log locally
+unless the user scrolls away from the bottom.
+
+## Frontend organization
+
+```text
+features/memory-management/
+├── animation/
+│   ├── SimulatorSession.ts
+│   └── SimulatorSession.test.ts
+├── components/
+│   ├── Configuration.tsx
+│   ├── Controls.tsx
+│   ├── SessionResults.tsx
+│   └── Visualizations.tsx
+├── hooks/
+│   └── useMemorySimulator.ts
+├── utils/
+│   └── presentation.ts
+├── core/
+│   ├── algorithms/       # Unchanged policies, registry and tests
+│   ├── data-structures/  # Unchanged linked lists and tests
+│   ├── engine/           # Unchanged simulation/playback API and tests
+│   └── models/           # Unchanged domain snapshots/events
+└── README.md
+
+pages/memory-management/
+├── MemoryManagementPage.tsx
+└── memory-management.css
+```
+
+`useMemorySimulator` owns a stable `SimulatorSession` and consumes its cached view
+with `useSyncExternalStore`. The view holds the actual cached engine snapshot,
+a presentation cursor referencing an immutable step, and a user-facing error.
+History arrays are read only on engine transitions, never per animation event.
+The session connects the engine observer before the playback controller, so the
+presentation lock is visible when the controller requests its next callback.
+An injected scheduler defers that callback until presentation/settling completes.
+Only `PlaybackController` advances the engine automatically; event timers only
+advance the presentation cursor. No policy decisions or statistics are duplicated.
+
+Effects attach observers/controller and clean them up on route unmount. Cleanup
+pauses and disposes the controller, unsubscribes, invalidates timers and settles
+presentation. The engine is inert and unreachable after the hook is discarded;
+it is not irreversibly disposed during effect cleanup, allowing Strict Mode to
+reconnect the same session. Construction has no timers or subscriptions. Session
+changes and animation cancellation invalidate callback generations; the existing
+controller separately guards playback generation/session identity.
+
+See [architecture](../../../docs/architecture.md),
+[engine API](../../../docs/simulation-engine.md),
+[policies](../../../docs/page-replacement-algorithms.md), and
+[linked lists](../../../docs/linked-lists.md).
+
+## Accessibility, responsive behavior and limits
+
+The page uses semantic headings, labeled inputs, inline validation, native
+keyboard buttons with pressed state, disabled controls, visible focus, and a
+single outcome live announcement. Text descriptions of frames and pointer
+relationships complement graphical nodes. Color is paired with status text.
+Reduced motion settles references immediately, keeps highlights and detailed
+logs, and retains the selected delay between automatic accesses.
+
+Desktop keeps the fixed sidebar and independently scrolling content. Controls,
+statistics and frames wrap/stack at narrower widths. Wide lists and large Clock
+rings scroll inside their own keyboard-focusable region; arrows and nodes share
+one coordinate system. There is no global horizontal scrolling by design.
+
+UI limits are **1–8 frames, 200 sequence references, 200 manual accesses per
+session**. They keep full immutable history and diagrams practical; core policy
+capacity/input contracts remain broader and unchanged. Reset starts a fresh
+manual session. No history is silently pruned.
+
+Events do not include complete neighbor snapshots for every mutation. Therefore
+this UI does not reconstruct arbitrary intermediate lists or memory states.
+Second Chance rotations are described/highlighted, with actual node/order changes
+shown at the final boundary; transient inserted-and-removed nodes are not invented.
+Hand advances and bit updates are explicit trace facts over the before-diagram.
+Clock scanning is animated with a labeled hand marker rather than a physical
+sweeping clock arm. The simulator represents educational memory and simulated
+I/O, not hardware measurements. No comparison dashboard or additional pages exist.
+
+The full-width educational section explains the selected structure and visual
+metadata. Phase 7 remains responsible for expanded explanations, worked examples,
+pseudocode, advantages/disadvantages, complexity and academic references.
+Deployment remains outside Phase 6.
+
+## Verification
+
+`npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` use Node 24.
+The original core regression suite is retained. Route assertions formerly
+expecting the scaffold now expect the implemented simulator. New fake-timer tests
+cover event order, playback gating, cancellation, history, reduced motion and
+subscription cleanup. React interaction tests run in jsdom via Testing Library,
+including Strict Mode, form validation, all algorithms, frame/node identities,
+metadata and academic results. These are development-only dependencies.
+
+An optional real-browser runner is `tests/browser-memory-management.mjs`; run the
+Vite server first and supply a Playwright installation through
+`OSLAB_PLAYWRIGHT_MODULE` if it is not on the module path. Playwright/Chromium are
+verification tools, not project dependencies. Screenshots and machine-readable
+results are saved in `docs/screenshots/phase-6/` without touching approved references.
+
+### Phase 6 verification results
+
+Node 24.21.0: TypeScript, ESLint, all **634 tests in 23 files**, and the production
+build pass. The 570 existing tests remain represented, with scaffold-specific
+route assertions updated; 64 new tests cover the frontend integration and
+presentation layer.
+
+The standard 13-reference sequence at three frames produces:
+
+| Algorithm | Hits | Faults | Replacements |
+| --- | ---: | ---: | ---: |
+| FIFO | 3 | 10 | 7 |
+| LRU | 4 | 9 | 6 |
+| Optimal | 6 | 7 | 4 |
+
+Both React interaction tests and Chromium confirm these displayed totals. FIFO
+Belady produces 9 faults with three frames and 10 with four. LRU `1 2 3 1` keeps
+page 1 in frame 0, preserves its node and ends in order `2 → 3 → 1`. At two frames,
+`1 2 1 3` evicts page 2 under LFU and page 1 under MFU. FIFO `W1 R1 R2` with one
+frame gives 1 hit, 2 faults, 1 replacement and 1 dirty eviction/write-back. NRU
+checks cover R resets with M preservation; Clock checks cover hand advancement,
+closed links and node reuse. Second Chance events and final snapshots use the
+existing regression-tested policy.
+
+Chromium 159 exercised all eight sequence policies and all seven compatible
+manual modes, history, playback pause/resume, reset, algorithm switching, route
+cleanup, keyboard algorithm selection and reduced motion. Widths 1440, 1024, 768,
+375 and 320 px passed page-overflow checks, including an eight-frame Clock at
+320 px. The non-reduced-motion run observed candidate inspection and cancellation
+of an active trace. No browser console errors were recorded. Representative
+screenshots were visually inspected for the header/configuration, LRU pointers,
+Clock ring, NRU metadata and mobile frame layout. This is Chromium verification,
+not a claim of exhaustive cross-browser or screen-reader testing.
+
+See the [machine-readable browser results](../../../docs/screenshots/phase-6/verification.json)
+and screenshots: [overview](../../../docs/screenshots/phase-6/overview.png),
+[LRU](../../../docs/screenshots/phase-6/lru-desktop.png),
+[LFU](../../../docs/screenshots/phase-6/lfu.png),
+[Clock](../../../docs/screenshots/phase-6/clock.png),
+[NRU](../../../docs/screenshots/phase-6/nru.png),
+[mobile](../../../docs/screenshots/phase-6/mobile-full.png), and
+[statistics/history/education](../../../docs/screenshots/phase-6/statistics-history-education.png).

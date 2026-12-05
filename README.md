@@ -6,33 +6,48 @@ content. The initial focus is memory management and page replacement.
 
 ## Current status
 
-**Phase 5: Dashboard interface complete.** The Dashboard now provides a styled
-Memory Management feature card, an Open Simulator link, all eight supported
-algorithm labels, and informational CPU Scheduling and Disk Scheduling cards
-marked Coming Soon. The shared sidebar, page headers, CSS design tokens, and
-responsive navigation follow the approved design reference. Generic singly,
-doubly, and circular linked lists are implemented in pure TypeScript with comprehensive
-unit tests and documented APIs. Eight policies now reuse those lists: FIFO, LRU,
-LFU, MFU, Optimal, Second Chance, Clock, and NRU. Shared domain models, validated
-access semantics, stable physical frames, structured decisions, detached
-snapshots, and a policy registry are implemented and tested. A framework-independent
-simulation engine now adds validated reference parsing, sequence/manual execution,
-statistics, history inspection, execution logs, subscriptions and isolated playback.
+**Phase 6: Memory Management Simulator implemented.** The Dashboard and shared
+responsive shell lead into a functional educational simulator for FIFO, LRU,
+LFU, MFU, Optimal, Second Chance, Clock and NRU. The existing pure TypeScript
+linked lists, policies and simulation engine remain unchanged.
 
-The interactive simulator UI is **not implemented**. React controls, animations,
-and visualizations remain pending for Phase 6. The Memory Management route still
-shows its existing scaffold; Open Simulator navigates to that workspace. Core
-execution and playback APIs are complete and ready for integration.
+The simulator supports sequence and manual read/write references, configurable
+frames and NRU reset intervals, step execution, automatic playback, pause/resume,
+reset, history inspection, statistics, and expandable execution logs. Physical
+frames preserve their indexes while singly, doubly and circular linked list
+views follow actual node identities and relationships. Ordered event animations
+show candidates, decisions, metadata changes, Clock hand advances and simulated
+dirty write-backs before settling to verified final snapshots.
 
-## Planned memory management functionality
+## Using the memory simulator
 
-- React integration of the completed simulation engine.
-- Memory frame and linked list visualizations.
-- UI controls for the implemented step-by-step, playback and log APIs.
-- Statistics presentation and integrated educational explanations.
+Open **Memory Management** or choose **Open Simulator** from the Dashboard. Select
+an algorithm, edit configuration, and choose **Apply & reset**. Reference syntax
+accepts commas or whitespace: `7, R0, W1` reads pages 7 and 0 and writes page 1.
+Bare identifiers mean read. Manual mode accepts one page and a read/write selector;
+Optimal instead requires a complete future sequence.
 
-These items are a roadmap, not currently available functionality. Later OS
-modules can be introduced as independent features without replacing the shell.
+**Next Step** executes one reference. **Run / Pause / Resume** controls playback;
+speed sets per-event pacing. Pause lets the current event presentation finish.
+**Previous Step**, log selection and **Next Recorded Step** inspect history without
+changing live memory. **Return to Latest** restores live inspection. **Reset**
+cancels playback and animations and clears progress while retaining configuration.
+
+Frames, references, metadata, current operation, hit/fault ratios and simulated I/O
+statistics follow the selected step. The engine commits a complete reference
+before its event trace is presented; diagrams explicitly show the verified
+before-state until settling to the after-state. Missing intermediate pointer
+states are not fabricated. Reduced motion skips transitions while retaining
+results and event logs. Large diagrams scroll locally on mobile.
+
+Practical UI limits: 1–8 frames and 200 sequence references or manual accesses
+per session; the underlying core supports broader inputs. Full details, lifecycle,
+visualization limitations and test coverage are in the
+[memory management guide](src/features/memory-management/README.md).
+
+Phase 7 will expand the integrated educational section with examples, pseudocode,
+tradeoffs, complexity and academic references. Deployment remains Phase 8 work.
+CPU Scheduling and Disk Scheduling remain informational Coming Soon cards.
 
 ## Stack
 
@@ -40,7 +55,7 @@ modules can be introduced as independent features without replacing the shell.
 - Vite for development and production builds.
 - React Router (`react-router-dom`) for navigation.
 - Lucide React (`lucide-react`) for icons.
-- Motion (`motion`), installed for future visualization/transition work.
+- Motion (`motion`) for event-driven frame and linked node transitions.
 - Plain CSS and CSS custom properties; no CSS framework.
 - Vitest for tests and ESLint for linting.
 
@@ -73,10 +88,16 @@ runtime using your preferred Node manager. Open the local URL printed by Vite.
 | `npm run preview` | Serve the production build locally |
 
 Vitest uses the Node environment for linked list, policy and engine unit tests and route smoke
-tests. Route tests render with React's server renderer, so no DOM test
-library is needed. Tests can live in `tests/` or alongside code as `*.test.ts`
-or `*.test.tsx`. Browser interactions and CSS layout require browser verification;
-the server-rendered smoke tests do not cover them.
+tests. Route tests use React's server renderer. Simulator interaction tests use
+jsdom and React Testing Library, with fake timers for deterministic scheduling.
+Tests live in `tests/` or alongside code as `*.test.ts` or `*.test.tsx`. The optional
+`tests/browser-memory-management.mjs` runner checks actual Chromium layout and
+interaction; screenshots and results live in `docs/screenshots/phase-6/`.
+
+Phase 6 verification on Node 24.21.0 passes TypeScript, ESLint, all **634 tests**,
+and the production build. Chromium checks cover all eight algorithms, compatible
+manual modes, academic examples, playback/history, and widths from 320 to 1440 px
+with no console errors. See the feature guide for detailed verification results.
 
 ## Project structure
 
@@ -91,6 +112,10 @@ src/
 │       └── layout.css
 ├── features/memory-management/
 │   ├── README.md
+│   ├── animation/                  # Presentation lifecycle, gated scheduling, tests
+│   ├── components/                 # Configuration, controls, diagrams, logs, statistics
+│   ├── hooks/useMemorySimulator.ts # React external-store integration
+│   ├── utils/presentation.ts       # Structured event explanations
 │   └── core/
 │       ├── data-structures/        # Generic nodes, three lists, and unit tests
 │       ├── algorithms/             # Eight policies, contract, factory, and tests
@@ -101,7 +126,9 @@ src/
 │   │   ├── DashboardPage.tsx
 │   │   ├── components/ComingSoonCard.tsx
 │   │   └── dashboard.css
-│   └── memory-management/MemoryManagementPage.tsx
+│   └── memory-management/
+│       ├── MemoryManagementPage.tsx
+│       └── memory-management.css
 ├── styles/
 │   ├── tokens.css
 │   └── global.css
@@ -114,17 +141,20 @@ docs/
 ├── architecture.md
 ├── linked-lists.md
 ├── page-replacement-algorithms.md
+├── screenshots/phase-6/
 └── simulation-engine.md
 tests/
 ├── dashboard.test.tsx
-└── routes.test.tsx
+├── routes.test.tsx
+├── memory-management.test.tsx
+└── browser-memory-management.mjs
 ```
 
 The `data-structures/` directory contains generic node interfaces, a small shared
 list interface, three linked list classes, and their tests. Policies and their
 tests live in `algorithms/`; shared memory types live in `models/`. Simulation
 orchestration and its tests live in `engine/`.
-Feature-specific UI, hooks, types, utilities, and assets will be added as needed.
+Feature UI, presentation coordination, hooks and utilities live beside core.
 Shared components stay separate from feature code. Core implementations remain
 independent of React and the DOM; list order is maintained with actual node links.
 
@@ -177,11 +207,14 @@ small screens. Semantic headings, decorative icons, visible focus indicators,
 the skip link, and reduced-motion support preserve keyboard accessibility.
 
 The reference images are unchanged and are not rendered as application assets.
-Their simulator controls and sample execution results remain future work.
+The simulator follows their visual foundation with real engine results, spacious
+frame/list panels, and a full-width educational section. Reference sample states
+and statistics are not copied. Verification screenshots are in
+[docs/screenshots/phase-6](docs/screenshots/phase-6/).
 
 ## Next phase
 
-Phase 6 will integrate the completed simulation engine with React controls,
-memory/frame and linked list visualizations, playback, statistics, execution logs,
-animations, and educational algorithm content when explicitly authorized. Phase 5
-completes only the Dashboard and necessary shared layout refinements.
+Phase 7 will expand algorithm explanations, worked examples, pseudocode,
+advantages/disadvantages, complexity and academic references within the existing
+Memory Management page. No new application pages or deployment work are included
+in Phase 6.

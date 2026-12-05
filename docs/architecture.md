@@ -44,15 +44,14 @@ the skip link moves focus to the main landmark without changing the hash route.
 
 The dashboard and memory management references establish an indigo accent, cool
 white surfaces, pale borders, rounded cards, and a restrained academic layout.
-The Dashboard is implemented in Phase 5; simulator controls, statistics, and
-execution visualizations remain pending for Phase 6. All interface elements are
+The Dashboard is implemented in Phase 5; Phase 6 adds simulator controls,
+statistics, and event-driven memory/list visualizations. All interface elements are
 React, CSS, and Lucide icons.
 Typography uses a local system font stack; no external font service is required.
 
 Tokens in `tokens.css` cover color, semantic states, type, spacing, corners,
 shadows, and transitions. Components use visible keyboard focus, semantic
-headings, navigation landmarks, and reduced-motion support. Motion is installed
-for future use and is not imported into the current UI.
+headings, navigation landmarks, and reduced-motion support. Motion animates frame arrivals/removals and node movement in the simulator.
 
 ## Formatting for this and subsequent phases
 
@@ -119,9 +118,53 @@ It has no memory-specific dependencies or interaction. Single-use feature and
 algorithm section markup stays in the Dashboard instead of speculative abstractions.
 The Dashboard reads registry identifiers and short names without creating policies;
 the presentation-only Optimal label expands the registry's OPT abbreviation.
-No simulation engine is instantiated or integrated with React.
+The Dashboard does not instantiate a simulation engine.
 
 Future cards use two columns on wide desktops and stack at 64rem and below.
 The existing 48rem navigation breakpoint and independent desktop scrolling remain.
-Final simulator controls, visualizations, animations and integrated educational
-content remain Phase 6 work. No React hook or UI component was added in Phase 4.
+Phase 6 completes simulator controls, visualizations, animations and concise
+integrated educational content. Expanded educational material remains Phase 7.
+
+
+## Phase 6 React and presentation boundary
+
+`useMemorySimulator` retains a `SimulatorSession` with a stable engine. React uses
+`useSyncExternalStore` to consume a cached composite view referencing the exact
+engine snapshot and an optional presentation cursor (step reference/event index).
+The engine owns policy, statistics, history and capabilities; React owns form
+drafts; the session owns temporary presentation and the playback adapter. The
+page composes feature components and does not make replacement decisions.
+
+Effects connect one engine observer and one controller; cleanup disposes the
+controller, pauses execution, removes subscriptions and cancels event timers.
+Construction is side-effect-free. The engine is left inert rather than disposed
+during cleanup so Strict Mode can reconnect; final unmount releases all external
+resources and the engine becomes collectible. Reconfiguration uses the existing
+engine API, increments its session ID, resets policy/history and scopes visual
+node identities to the new session. Animation generations guard stale callbacks.
+
+The observer is attached before `PlaybackController`. A fresh step starts its
+ordered presentation before the controller asks its injected scheduler to schedule
+the next access. That scheduler holds the controller callback until the event
+trace and a 300 ms final settling phase finish, then starts the requested delay.
+Animation timers never advance the policy. There is one automatic execution owner.
+Pause cancels future execution but lets the current trace finish; reset, apply,
+algorithm changes, history selection and unmount invalidate obsolete presentation.
+Reduced motion settles immediately, preserving the same authoritative results.
+
+`Visualizations.tsx` renders fixed-index frames and node-ID-keyed list elements.
+SVG arrows and nodes share a deterministic coordinate system, eliminating resize
+measurement drift. Links come from actual next/previous IDs. Circular views close
+the ring and identify the hand; wide diagrams scroll locally. Before/after snapshots
+are complete states. Event facts support candidate/victim highlights, metadata and
+hand updates, but do not promise full transient neighbor states. The diagram
+explicitly labels before-state presentation and settles to the verified after-state.
+Statistics/progress already represent the committed reference during its trace.
+
+`Configuration.tsx` holds validated drafts and registry-backed selection;
+`Controls.tsx` derives availability from capabilities plus presentation locks;
+`SessionResults.tsx` presents references, structured logs, historical statistics,
+outcomes and concise educational content; `utils/presentation.ts` formats facts.
+The feature README describes UI limits and unsupported intermediate states.
+No core changes or production dependencies were required. jsdom and React Testing
+Library provide focused observable UI tests alongside existing pure core tests.

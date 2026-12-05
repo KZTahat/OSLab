@@ -241,7 +241,7 @@ at least one access. Loading a free frame is a fault without replacement. Reads
 do not clear dirty bits. Disk operations are simulated metrics, not actual OS I/O
 measurements. No execution-time or hardware-performance metrics are fabricated.
 
-## Playback and future UI integration
+## Playback and UI integration
 
 `PlaybackController(engine, scheduler?)` owns one pending one-shot callback.
 `PlaybackScheduler.schedule(callback, delayMs)` must schedule asynchronously once
@@ -280,9 +280,10 @@ by either callback are isolated from other listeners and committed engine state.
 Without an error handler, observer exceptions are ignored. Engine disposal clears
 listeners after the final disposed snapshot; read-only queries remain available.
 
-A future React adapter can subscribe for updates, use cached `snapshot()` as its
-store getter, and dispose the controller/unsubscribe on cleanup. No React hooks,
-controls, frame/list rendering, CSS, or animations are implemented in Phase 4.
+Phase 6 now integrates this unchanged API through `useMemorySimulator` and a
+presentation session. Its injected scheduler holds playback until event animation
+and final settling complete. See the feature README for the React lifecycle and
+state ownership; core callbacks and capability contracts remain unchanged.
 
 ## Ordered events and logs
 
@@ -361,8 +362,8 @@ no premature lookahead index or history pruning is introduced.
 
 Timers express requested delays, not real-time guarantees. There is no state
 restoration, branching, persistence, hardware measurement, external state library,
-or final simulator UI. Phase 5 can implement React controls, rendering and animations
-using the tested boundary without moving policy logic into components.
+or hardware integration. Phase 6 implements React controls, rendering and animations
+using this tested boundary without moving policy logic into components.
 
 ## Verification
 

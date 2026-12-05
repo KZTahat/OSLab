@@ -1,0 +1,106 @@
+{
+  "results": [
+    {
+      "algorithm": "FIFO",
+      "hits": 3,
+      "faults": 10,
+      "replacements": 7
+    },
+    {
+      "algorithm": "LRU",
+      "hits": 4,
+      "faults": 9,
+      "replacements": 6
+    },
+    {
+      "algorithm": "Optimal",
+      "hits": 6,
+      "faults": 7,
+      "replacements": 4
+    },
+    {
+      "example": "Belady",
+      "capacity": 3,
+      "faults": 9
+    },
+    {
+      "example": "Belady",
+      "capacity": 4,
+      "faults": 10
+    },
+    {
+      "viewport": 1440,
+      "overflow": false
+    },
+    {
+      "viewport": 1024,
+      "overflow": false
+    },
+    {
+      "viewport": 768,
+      "overflow": false
+    },
+    {
+      "viewport": 375,
+      "overflow": false
+    },
+    {
+      "viewport": 320,
+      "overflow": false
+    },
+    {
+      "algorithm": "FIFO",
+      "sequence": true,
+      "manual": true,
+      "history": true
+    },
+    {
+      "algorithm": "LRU",
+      "sequence": true,
+      "manual": true,
+      "history": true
+    },
+    {
+      "algorithm": "LFU",
+      "sequence": true,
+      "manual": true,
+      "history": true
+    },
+    {
+      "algorithm": "MFU",
+      "sequence": true,
+      "manual": true,
+      "history": true
+    },
+    {
+      "algorithm": "Second Chance",
+      "sequence": true,
+      "manual": true,
+      "history": true
+    },
+    {
+      "algorithm": "Clock",
+      "sequence": true,
+      "manual": true,
+      "history": true
+    },
+    {
+      "algorithm": "NRU",
+      "sequence": true,
+      "manual": true,
+      "history": true
+    },
+    {
+      "example": "Clock with 8 frames at 320px",
+      "overflow": false
+    },
+    {
+      "playback": "pause/resume/reset/algorithm switch/route cleanup",
+      "motion": "candidate inspected"
+    },
+    {
+      "keyboard": "algorithm activation and tab order"
+    }
+  ],
+  "consoleErrors": []
+}
